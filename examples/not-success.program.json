@@ -1,0 +1,7 @@
+{
+  "name": "not-success",
+  "body": {
+    "kind": "Fail",
+    "error": { "kind": "string", "value": "DbError" }
+  }
+}

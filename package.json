@@ -2,14 +2,15 @@
   "name": "effect-proof",
   "version": "0.0.0",
   "private": true,
-  "description": "Pre-alpha research toward an Anneal-style verifier for Effect programs.",
+  "description": "Pre-alpha Anneal-style verifier for Effect programs. Step 1 checks Succeed and Fail.",
   "type": "module",
   "engines": {
     "node": ">=22.18"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --test test/phase.test.ts",
+    "test": "node --test test/*.test.ts",
+    "demo": "node src/cli.ts",
     "check:links": "node scripts/check-md-links.mjs"
   },
   "devDependencies": {

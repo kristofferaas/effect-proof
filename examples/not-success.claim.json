@@ -1,0 +1,9 @@
+{
+  "program": "examples/not-success.program.json",
+  "claims": [
+    {
+      "text": "not-success succeeds",
+      "expect": { "kind": "succeeds" }
+    }
+  ]
+}

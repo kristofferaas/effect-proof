@@ -1,0 +1,7 @@
+{
+  "name": "always-ready",
+  "body": {
+    "kind": "Succeed",
+    "value": { "kind": "string", "value": "ready" }
+  }
+}

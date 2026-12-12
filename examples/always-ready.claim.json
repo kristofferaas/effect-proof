@@ -1,0 +1,12 @@
+{
+  "program": "examples/always-ready.program.json",
+  "claims": [
+    {
+      "text": "always-ready succeeds with \"ready\"",
+      "expect": {
+        "kind": "succeeds-with",
+        "value": { "kind": "string", "value": "ready" }
+      }
+    }
+  ]
+}
