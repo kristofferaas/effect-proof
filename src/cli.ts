@@ -9,6 +9,8 @@ import { printReceipt, receiptData, refuse, verify, type Receipt } from "./kerne
 const TOYS: ReadonlyArray<readonly [string, string]> = [
   ["examples/always-ready.program.json", "examples/always-ready.claim.json"],
   ["examples/not-success.program.json", "examples/not-success.claim.json"],
+  ["examples/timeout.program.json", "examples/timeout.claim.json"],
+  ["examples/db-fail.program.json", "examples/db-fail.claim.json"],
 ];
 
 const usage = "usage: npm run demo -- <program.json> <claim.json> [--json]";

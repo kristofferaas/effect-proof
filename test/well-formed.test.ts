@@ -98,6 +98,95 @@ test("rejects an empty claim list, a blank sentence, and an unknown expectation"
   }
 });
 
+test("accepts a well-formed never-fails-with-tag expectation", () => {
+  const result = checkSpec({
+    program: "p.json",
+    claims: [
+      {
+        text: "it never fails with tag DbError",
+        expect: { kind: "never-fails-with-tag", tag: "DbError" },
+      },
+    ],
+  });
+  assert.equal(result.ok, true);
+  if (result.ok) {
+    assert.deepEqual(result.value.claims[0]?.expect, {
+      kind: "never-fails-with-tag",
+      tag: "DbError",
+    });
+  }
+});
+
+test("rejects never-fails-with-tag without a tag, with a blank tag, or with a non-string tag", () => {
+  const missing = checkSpec({
+    program: "p.json",
+    claims: [{ text: "it never fails with DbError", expect: { kind: "never-fails-with-tag" } }],
+  });
+  const blank = checkSpec({
+    program: "p.json",
+    claims: [
+      {
+        text: "it never fails with a blank tag",
+        expect: { kind: "never-fails-with-tag", tag: "  " },
+      },
+    ],
+  });
+  const number = checkSpec({
+    program: "p.json",
+    claims: [
+      {
+        text: "it never fails with a numeric tag",
+        expect: { kind: "never-fails-with-tag", tag: 1 },
+      },
+    ],
+  });
+  const extra = checkSpec({
+    program: "p.json",
+    claims: [
+      {
+        text: "it never fails with tag DbError",
+        expect: { kind: "never-fails-with-tag", tag: "DbError", oops: true },
+      },
+    ],
+  });
+  assert.equal(missing.ok, false);
+  assert.equal(blank.ok, false);
+  assert.equal(number.ok, false);
+  assert.equal(extra.ok, false);
+  if (!missing.ok) {
+    assert.equal(missing.errors[0]?.text, "claim 1 never-fails-with-tag needs a tag");
+  }
+  if (!blank.ok) {
+    assert.equal(
+      blank.errors[0]?.text,
+      "claim 1 never-fails-with-tag tag must be a non-empty string",
+    );
+  }
+  if (!number.ok) {
+    assert.equal(
+      number.errors[0]?.text,
+      "claim 1 never-fails-with-tag tag must be a non-empty string",
+    );
+  }
+  if (!extra.ok) {
+    assert.equal(extra.errors[0]?.text, "claim 1: unknown field \"oops\"");
+  }
+});
+
+test("a malformed never-fails-with-tag claim becomes a rejected receipt and proves nothing", () => {
+  const receipt = verify({
+    program: ready,
+    spec: {
+      program: "examples/always-ready.program.json",
+      claims: [{ text: "always-ready never fails with tag DbError", expect: { kind: "never-fails-with-tag" } }],
+    },
+    programPath: "examples/always-ready.program.json",
+  });
+  assert.equal(receipt.status, "rejected");
+  assert.deepEqual(receipt.proven, []);
+  assert.equal(receipt.wrong[0]?.text, "claim 1 never-fails-with-tag needs a tag");
+});
+
 test("rejects succeeds-with without a value and fails-with without an error", () => {
   const succeed = checkSpec({
     program: "p.json",

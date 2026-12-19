@@ -1,0 +1,9 @@
+{
+  "program": "examples/db-fail.program.json",
+  "claims": [
+    {
+      "text": "db-fail never fails with tag DbError",
+      "expect": { "kind": "never-fails-with-tag", "tag": "DbError" }
+    }
+  ]
+}

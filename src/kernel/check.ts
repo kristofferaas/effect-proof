@@ -10,9 +10,11 @@ import {
   type WrongItem,
 } from "./receipt.ts";
 import {
+  errorTags,
   KERNEL_ASSUMPTION,
   meaning,
   showOutcome,
+  showTags,
 } from "./semantics.ts";
 import {
   checkProgram,
@@ -154,6 +156,23 @@ function judge(program: Program, expect: Expectation): Judgment {
         holds: false,
         why: `${because}, so there is no failure to match ${wanted}.`,
         counterexample,
+      };
+    }
+    case "never-fails-with-tag": {
+      const tags = errorTags(program.body);
+      const shownTags = showTags(tags);
+      const walked =
+        `Walking ${program.name}'s body ${shownTerm} by the ${rule} rule finds possible error tags ${shownTags}`;
+      if (!tags.includes(expect.tag)) {
+        return {
+          holds: true,
+          why: `${walked}. ${expect.tag} is not among them, so the program never fails with tag ${expect.tag}.`,
+        };
+      }
+      return {
+        holds: false,
+        why: `${walked}. The program can fail with tag ${expect.tag}.`,
+        counterexample: `error tag ${expect.tag} from outcome ${shownOutcome}`,
       };
     }
   }

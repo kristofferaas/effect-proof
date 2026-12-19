@@ -4,7 +4,17 @@
  */
 
 export { verify, refuse } from "./check.ts";
-export { meaning, succeed, fail, showOutcome, SEMANTICS_VERSION, KERNEL_ASSUMPTION } from "./semantics.ts";
+export {
+  meaning,
+  succeed,
+  fail,
+  errorTag,
+  errorTags,
+  showOutcome,
+  showTags,
+  SEMANTICS_VERSION,
+  KERNEL_ASSUMPTION,
+} from "./semantics.ts";
 export { printReceipt, receiptData, receiptJson, buildReceipt } from "./receipt.ts";
 export type { Receipt, ReceiptData, ProvenItem, WrongItem, Status } from "./receipt.ts";
 export type { Outcome } from "./semantics.ts";

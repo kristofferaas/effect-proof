@@ -2,7 +2,7 @@
   "name": "effect-proof",
   "version": "0.0.0",
   "private": true,
-  "description": "Pre-alpha Anneal-style verifier for Effect programs. Step 1 checks Succeed and Fail.",
+  "description": "Pre-alpha Anneal-style verifier for Effect programs. Checks Succeed and Fail, including never failing with a named error tag.",
   "type": "module",
   "engines": {
     "node": ">=22.18"

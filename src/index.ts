@@ -1,5 +1,6 @@
 /**
- * effect-proof. Step 1 checks IR programs that are only Succeed or Fail.
+ * effect-proof. Checks IR programs that are only Succeed or Fail, including
+ * the claim that a program never fails with a named error tag.
  * The trusted kernel lives in src/kernel. This module re-exports it.
  */
 

@@ -96,6 +96,41 @@ test("formats assumed entries, including a tainted receipt the printer does not 
   assert.match(text, /wrong:\n {2}- \(none\)\n$/);
 });
 
+test("formats a rejected never-fails-with-tag receipt with the walked tag", () => {
+  const text = printReceipt(
+    receipt({
+      status: "rejected",
+      program: "examples/db-fail.program.json",
+      claims: ["db-fail never fails with tag DbError"],
+      proven: [],
+      wrong: [
+        {
+          text: "db-fail never fails with tag DbError",
+          why: "Walking db-fail's body Fail(\"DbError\") by the Fail rule finds possible error tags {DbError}. The program can fail with tag DbError.",
+          counterexample: "error tag DbError from outcome Fail(\"DbError\")",
+        },
+      ],
+    }),
+  );
+  assert.equal(
+    text,
+    [
+      "status: rejected",
+      "program: examples/db-fail.program.json",
+      "claim: db-fail never fails with tag DbError",
+      "proven:",
+      "  - (none)",
+      "assumed:",
+      "  - kernel rules for Succeed and Fail (semantics v0)",
+      "wrong:",
+      "  - db-fail never fails with tag DbError",
+      "    why: Walking db-fail's body Fail(\"DbError\") by the Fail rule finds possible error tags {DbError}. The program can fail with tag DbError.",
+      "    counterexample: error tag DbError from outcome Fail(\"DbError\")",
+      "",
+    ].join("\n"),
+  );
+});
+
 test("JSON carries the same fields as the text, and no extra verdict", () => {
   const data = receiptData(receipt());
   assert.deepEqual(Object.keys(data), [

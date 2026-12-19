@@ -2,6 +2,9 @@
  * Trusted kernel. The input language: plain values, Succeed, Fail, and claims.
  * A program and a spec are separate. Well-formedness accepts only this
  * language. Anything else is an error, not a guess.
+ *
+ * A string error's tag is that string. "Never fails with tag DbError" names
+ * one tag in the error channel.
  */
 
 export type Value =
@@ -22,7 +25,8 @@ export type Expectation =
   | { kind: "succeeds" }
   | { kind: "fails" }
   | { kind: "succeeds-with"; value: Value }
-  | { kind: "fails-with"; error: Value };
+  | { kind: "fails-with"; error: Value }
+  | { kind: "never-fails-with-tag"; tag: string };
 
 export type Claim = {
   /** Sentence from the spec file. The receipt prints this unchanged. */
@@ -344,6 +348,37 @@ function checkExpectation(input: unknown, at: string): Wf<Expectation> {
     if (errors.length > 0 || !error.ok) return no(errors);
     return ok({ kind: "fails-with", error: error.value });
   }
+  if (input.kind === "never-fails-with-tag") {
+    const errors = extraFields(input, ["kind", "tag"], at);
+    if (!("tag" in input)) {
+      errors.push(
+        err(
+          `${at} never-fails-with-tag needs a tag`,
+          "never-fails-with-tag names the forbidden error tag. Without it the kernel cannot tell which failure would break the claim.",
+        ),
+      );
+      return no(errors);
+    }
+    if (typeof input.tag !== "string" || input.tag.trim().length === 0) {
+      errors.push(
+        err(
+          `${at} never-fails-with-tag tag must be a non-empty string`,
+          "An error tag is a name such as DbError. An empty tag does not name a failure the walk can look for.",
+        ),
+      );
+    } else if (!oneLine(input.tag)) {
+      errors.push(
+        err(
+          `${at} never-fails-with-tag tag must be a single line`,
+          "The receipt prints the tag on one line. A tag with a line break would break that line.",
+        ),
+      );
+    }
+    if (errors.length > 0 || typeof input.tag !== "string" || input.tag.trim().length === 0 || !oneLine(input.tag)) {
+      return no(errors);
+    }
+    return ok({ kind: "never-fails-with-tag", tag: input.tag });
+  }
   if (typeof input.kind === "string" && input.kind.length > 0) {
     return no([
       err(
@@ -354,8 +389,8 @@ function checkExpectation(input: unknown, at: string): Wf<Expectation> {
   }
   return no([
     err(
-      `${at} expect.kind must be succeeds, fails, succeeds-with, or fails-with`,
-      "The expectation has to name one of those four checks. The claim sentence is not itself the check.",
+      `${at} expect.kind must be succeeds, fails, succeeds-with, fails-with, or never-fails-with-tag`,
+      "The expectation has to name one of those five checks. The claim sentence is not itself the check.",
     ),
   ]);
 }

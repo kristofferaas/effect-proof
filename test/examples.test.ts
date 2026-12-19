@@ -52,6 +52,53 @@ test("the always-ready toy is proven", () => {
   assert.equal(receiptData(receipt).status, "verified");
 });
 
+test("the timeout toy never fails with tag DbError", () => {
+  const receipt = run("examples/timeout.program.json", "examples/timeout.claim.json");
+  assert.equal(receipt.status, "verified");
+  assert.deepEqual(receipt.claims, ["timeout never fails with tag DbError"]);
+  assert.deepEqual(receipt.assumed, [KERNEL_ASSUMPTION]);
+  assert.deepEqual(receipt.wrong, []);
+  assert.equal(receipt.proven.length, 1);
+  assert.match(receipt.proven[0]?.why ?? "", /Walking timeout's body Fail\("Timeout"\)/);
+  assert.match(receipt.proven[0]?.why ?? "", /possible error tags \{Timeout\}/);
+  assert.equal(
+    printReceipt(receipt),
+    [
+      "status: verified",
+      "program: examples/timeout.program.json",
+      "claim: timeout never fails with tag DbError",
+      "proven:",
+      "  - timeout never fails with tag DbError",
+      `    why: ${receipt.proven[0]?.why}`,
+      "assumed:",
+      "  - kernel rules for Succeed and Fail (semantics v0)",
+      "wrong:",
+      "  - (none)",
+      "",
+    ].join("\n"),
+  );
+});
+
+test("the db-fail toy is rejected with the DbError tag as the counterexample", () => {
+  const receipt = run("examples/db-fail.program.json", "examples/db-fail.claim.json");
+  assert.equal(receipt.status, "rejected");
+  assert.deepEqual(receipt.proven, []);
+  assert.deepEqual(receipt.claims, ["db-fail never fails with tag DbError"]);
+  assert.equal(receipt.wrong[0]?.text, "db-fail never fails with tag DbError");
+  assert.equal(
+    receipt.wrong[0]?.counterexample,
+    "error tag DbError from outcome Fail(\"DbError\")",
+  );
+  assert.match(receipt.wrong[0]?.why ?? "", /Walking db-fail's body Fail\("DbError"\)/);
+  assert.match(receipt.wrong[0]?.why ?? "", /possible error tags \{DbError\}/);
+  assert.match(receipt.wrong[0]?.why ?? "", /can fail with tag DbError/);
+  const text = printReceipt(receipt);
+  assert.match(text, /status: rejected/);
+  assert.match(text, /proven:\n {2}- \(none\)/);
+  assert.match(text, /assumed:\n {2}- kernel rules for Succeed and Fail \(semantics v0\)/);
+  assert.match(text, /counterexample: error tag DbError from outcome Fail\("DbError"\)/);
+});
+
 test("the not-success toy is rejected and shows why", () => {
   const receipt = run(
     "examples/not-success.program.json",

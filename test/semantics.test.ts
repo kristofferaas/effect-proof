@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { verify } from "../src/kernel/check.ts";
-import { fail, meaning, succeed } from "../src/kernel/semantics.ts";
+import { errorTag, errorTags, fail, meaning, succeed } from "../src/kernel/semantics.ts";
 import type { Program, Spec } from "../src/kernel/syntax.ts";
 
 const readyValue = { kind: "string", value: "ready" } as const;
@@ -145,6 +145,74 @@ test("the receipt quotes the claim sentence unchanged", () => {
   );
   assert.deepEqual(receipt.claims, [sentence]);
   assert.equal(receipt.proven[0]?.text, sentence);
+});
+
+test("Succeed walks to an empty error-tag set", () => {
+  assert.deepEqual(errorTags(succeedProgram.body), []);
+  const receipt = check(
+    succeedProgram,
+    "p.json",
+    spec("p.json", "always-ready never fails with tag DbError", {
+      kind: "never-fails-with-tag",
+      tag: "DbError",
+    }),
+  );
+  assert.equal(receipt.status, "verified");
+  assert.match(receipt.proven[0]?.why ?? "", /possible error tags \{\}/);
+  assert.match(receipt.proven[0]?.why ?? "", /never fails with tag DbError/);
+});
+
+test("Fail walks to the tag of a string error", () => {
+  assert.equal(errorTag(dbError), "DbError");
+  assert.deepEqual(errorTags(failProgram.body), ["DbError"]);
+  const other: Program = {
+    name: "timeout",
+    body: { kind: "Fail", error: { kind: "string", value: "Timeout" } },
+  };
+  assert.deepEqual(errorTags(other.body), ["Timeout"]);
+  const holds = check(
+    other,
+    "p.json",
+    spec("p.json", "timeout never fails with tag DbError", {
+      kind: "never-fails-with-tag",
+      tag: "DbError",
+    }),
+  );
+  assert.equal(holds.status, "verified");
+  assert.match(holds.proven[0]?.why ?? "", /possible error tags \{Timeout\}/);
+  const broken = check(
+    failProgram,
+    "p.json",
+    spec("p.json", "not-success never fails with tag DbError", {
+      kind: "never-fails-with-tag",
+      tag: "DbError",
+    }),
+  );
+  assert.equal(broken.status, "rejected");
+  assert.match(broken.wrong[0]?.why ?? "", /can fail with tag DbError/);
+  assert.equal(
+    broken.wrong[0]?.counterexample,
+    "error tag DbError from outcome Fail(\"DbError\")",
+  );
+});
+
+test("a non-string failure has no tag, so a named tag is still absent", () => {
+  const flag: Program = {
+    name: "flag",
+    body: { kind: "Fail", error: { kind: "boolean", value: false } },
+  };
+  assert.equal(errorTag({ kind: "boolean", value: false }), undefined);
+  assert.deepEqual(errorTags(flag.body), []);
+  const receipt = check(
+    flag,
+    "p.json",
+    spec("p.json", "flag never fails with tag DbError", {
+      kind: "never-fails-with-tag",
+      tag: "DbError",
+    }),
+  );
+  assert.equal(receipt.status, "verified");
+  assert.match(receipt.proven[0]?.why ?? "", /possible error tags \{\}/);
 });
 
 test("meaning rules explain boolean and integer outcomes too", () => {

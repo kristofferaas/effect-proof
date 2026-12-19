@@ -1,0 +1,7 @@
+{
+  "name": "timeout",
+  "body": {
+    "kind": "Fail",
+    "error": { "kind": "string", "value": "Timeout" }
+  }
+}
